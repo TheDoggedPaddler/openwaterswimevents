@@ -182,7 +182,23 @@ h3+.steps li:first-child{margin-top:.35rem}
     </section>
   </div>
 </main>
-<footer><div class="wrap">Open Water Swim Events<br>© 2026 The CFO Business Limited<p class="priv">We count visits with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies. It uses your IP address briefly to avoid counting you twice, and doesn’t keep it with the statistics.</p></div></footer>
+<footer><div class="wrap">Open Water Swim Events<br>© 2026 The CFO Business Limited<p class="priv">We count visits, clicks, scrolling and copying with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies. It uses your IP address briefly to avoid counting you twice, and doesn’t keep it with the statistics.</p></div></footer>
+<script>
+/* counts how far visitors scroll and which part they copy from; never the copied text */
+(function(){
+function hit(p,t){if(window.goatcounter&&goatcounter.count)goatcounter.count({path:p,title:t,event:true})}
+var half=false,end=false,wait=false;
+function look(){wait=false;var d=document.documentElement,h=d.scrollHeight-innerHeight;if(h<=0)return;var r=scrollY/h;
+if(!half&&r>=.5){half=true;hit('scroll-halfway','Scrolled halfway')}
+if(!end&&r>=.97){end=true;hit('scroll-bottom','Scrolled to the bottom');removeEventListener('scroll',on)}}
+function on(){if(!wait){wait=true;setTimeout(look,300)}}
+addEventListener('scroll',on,{passive:true});
+var parts=[['.m1','community'],['.m4','dogged-paddler'],['.m3','organizers'],['.m2','posts'],['main section','find-events'],['header','top'],['footer','footer']];
+document.addEventListener('copy',function(){var s=getSelection(),n=s&&s.anchorNode;if(!n||s.isCollapsed)return;
+if(n.nodeType!==1)n=n.parentElement;var k='other';for(var i=0;n&&i<parts.length;i++)if(n.closest(parts[i][0])){k=parts[i][1];break}
+hit('copy-'+k,'Copied text: '+k)});
+})();
+</script>
 <script data-goatcounter="https://thedoggedpaddler.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>
 (function(){var b=document.querySelector('.play'),p=document.querySelector('.pic');b.hidden=false;
