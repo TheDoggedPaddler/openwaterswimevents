@@ -182,11 +182,13 @@ h3+.steps li:first-child{margin-top:.35rem}
     </section>
   </div>
 </main>
-<footer><div class="wrap">Open Water Swim Events<br>© 2026 The CFO Business Limited<p class="priv">We count visits, clicks, scrolling and copying with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies. It uses your IP address briefly to avoid counting you twice, and doesn’t keep it with the statistics.</p></div></footer>
+<footer><div class="wrap">Open Water Swim Events<br>© 2026 The CFO Business Limited<p class="priv">We count visits and how the page is used with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, without cookies, to improve it. It uses your IP address briefly to avoid counting you twice, and doesn’t keep it with the statistics.</p></div></footer>
 <script>
-/* counts how far visitors scroll and which part they copy from; never the copied text */
+/* counts scrolling, time on the page, sections seen and which part text is copied from; never the copied text */
 (function(){
-function hit(p,t){if(window.goatcounter&&goatcounter.count)goatcounter.count({path:p,title:t,event:true})}
+var q=[];function send(){if(q.length&&window.goatcounter&&goatcounter.count){var e=q.shift();goatcounter.count({path:e[0],title:e[1],event:true})}}
+function hit(p,t){q.push([p,t])}
+setInterval(send,400);addEventListener('pagehide',function(){while(q.length&&window.goatcounter&&goatcounter.count)send()});
 var half=false,end=false,wait=false;
 function look(){wait=false;var d=document.documentElement,h=d.scrollHeight-innerHeight;if(h<=0)return;var r=scrollY/h;
 if(!half&&r>=.5){half=true;hit('scroll-halfway','Scrolled halfway')}
@@ -194,6 +196,12 @@ if(!end&&r>=.97){end=true;hit('scroll-bottom','Scrolled to the bottom');removeEv
 function on(){if(!wait){wait=true;setTimeout(look,300)}}
 addEventListener('scroll',on,{passive:true});
 var parts=[['.m1','community'],['.m4','dogged-paddler'],['.m3','organizers'],['.m2','posts'],['main section','find-events'],['header','top'],['footer','footer']];
+var secs=0,marks=[[10,'10s','10 seconds'],[30,'30s','30 seconds'],[60,'1min','1 minute'],[180,'3min','3 minutes']],
+seen=parts.slice(0,5).map(function(p){return{k:p[1],el:p[0]==='main section'?[].filter.call(document.querySelectorAll('main section'),function(e){return!e.matches('.m1,.m2,.m3,.m4')})[0]:document.querySelector(p[0]),n:0}});
+setInterval(function(){if(document.hidden)return;secs++;
+while(marks.length&&secs>=marks[0][0]){var m=marks.shift();hit('time-'+m[1],'Stayed '+m[2])}
+seen=seen.filter(function(s){if(!s.el)return false;var b=s.el.getBoundingClientRect(),v=Math.min(b.bottom,innerHeight)-Math.max(b.top,0);
+s.n=v>=Math.min(b.height,innerHeight)*.5?s.n+1:0;if(s.n<2)return true;hit('seen-'+s.k,'Section seen: '+s.k);return false})},1000);
 document.addEventListener('copy',function(){var s=getSelection(),n=s&&s.anchorNode;if(!n||s.isCollapsed)return;
 if(n.nodeType!==1)n=n.parentElement;var k='other';for(var i=0;n&&i<parts.length;i++)if(n.closest(parts[i][0])){k=parts[i][1];break}
 hit('copy-'+k,'Copied text: '+k)});
