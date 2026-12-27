@@ -202,9 +202,16 @@ setInterval(function(){if(document.hidden)return;secs++;
 while(marks.length&&secs>=marks[0][0]){var m=marks.shift();hit('time-'+m[1],'Stayed '+m[2])}
 seen=seen.filter(function(s){if(!s.el)return false;var b=s.el.getBoundingClientRect(),v=Math.min(b.bottom,innerHeight)-Math.max(b.top,0);
 s.n=v>=Math.min(b.height,innerHeight)*.5?s.n+1:0;if(s.n<2)return true;hit('seen-'+s.k,'Section seen: '+s.k);return false})},1000);
-document.addEventListener('copy',function(){var s=getSelection(),n=s&&s.anchorNode;if(!n||s.isCollapsed)return;
+document.addEventListener('copy',function(ev){var s=getSelection(),n=s&&s.anchorNode;if(!n||s.isCollapsed)return;
 if(n.nodeType!==1)n=n.parentElement;var k='other';for(var i=0;n&&i<parts.length;i++)if(n.closest(parts[i][0])){k=parts[i][1];break}
-hit('copy-'+k,'Copied text: '+k)});
+hit('copy-'+k,'Copied text: '+k);
+/* longer copied text gets a line saying where it came from */
+var t=s.toString().trim();if(t.length<60||!ev.clipboardData)return;
+var d=document.createElement('div');d.appendChild(s.getRangeAt(0).cloneContents());
+[].forEach.call(d.querySelectorAll('svg,img,button,script,style'),function(e){e.remove()});
+ev.clipboardData.setData('text/plain',t+'\n\nFrom Open Water Swim Events: openwaterswimevents.com');
+ev.clipboardData.setData('text/html',d.innerHTML+'<p>From Open Water Swim Events: <a href="https://openwaterswimevents.com/">openwaterswimevents.com</a></p>');
+ev.preventDefault()});
 })();
 </script>
 <script data-goatcounter="https://thedoggedpaddler.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
